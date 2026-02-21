@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Our Memories 📸</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0f0015, #2a0025, #0f0015);
+      font-family: 'Nunito', sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .bg-circles {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+    }
+
+    header {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 60px 20px 30px;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: #ffb3c6;
+      margin-bottom: 10px;
+    }
+    header p { color: #cc8899; font-weight: 300; font-size: 1.05rem; }
+
+    /* Upload zone */
+    .upload-zone {
+      position: relative; z-index: 10;
+      max-width: 520px;
+      margin: 0 auto 50px;
+      padding: 0 20px;
+    }
+    .drop-area {
+      border: 2px dashed rgba(255,77,109,0.5);
+      border-radius: 24px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+      background: rgba(255,255,255,0.04);
+    }
+    .drop-area:hover, .drop-area.dragover {
+      border-color: #ff4d6d;
+      background: rgba(255,77,109,0.1);
+      transform: scale(1.02);
+    }
+    .drop-icon { font-size: 48px; margin-bottom: 14px; }
+    .drop-label { color: #ffb3c6; font-size: 1.05rem; margin-bottom: 6px; }
+    .drop-sub { color: #cc8899; font-size: 0.85rem; }
+    #fileInput { display: none; }
+
+    .upload-btn {
+      margin-top: 16px;
+      padding: 14px 36px;
+      background: linear-gradient(45deg, #ff4d6d, #ff758c);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      display: none;
+    }
+    .upload-btn:hover { transform: scale(1.05); box-shadow: 0 8px 24px rgba(255,77,109,0.4); }
+    .upload-btn.visible { display: inline-block; }
+
+    .upload-progress {
+      margin-top: 14px;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+      display: none;
+    }
+    .upload-progress.active { display: block; }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #ff4d6d, #ff758c);
+      border-radius: 3px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .upload-msg { text-align: center; margin-top: 10px; font-size: 0.9rem; color: #cc8899; min-height: 22px; }
+
+    /* Gallery */
+    .gallery-section {
+      position: relative; z-index: 10;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+    .gallery-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: #ff8099;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      cursor: pointer;
+      animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+    .photo-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s;
+    }
+    .photo-card:hover img { transform: scale(1.08); }
+    .photo-card::after {
+      content: '🔍';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      background: rgba(0,0,0,0.45);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .photo-card:hover::after { opacity: 1; }
+
+    .empty-gallery {
+      text-align: center;
+      padding: 60px 20px;
+      color: #cc8899;
+    }
+    .empty-gallery .empty-icon { font-size: 64px; margin-bottom: 16px; }
+    .empty-gallery p { font-size: 1rem; line-height: 1.8; }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 85vh;
+      border-radius: 16px;
+      box-shadow: 0 0 60px rgba(255,77,109,0.3);
+      animation: zoomIn 0.3s ease;
+    }
+    @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .lb-close {
+      position: absolute;
+      top: 20px; right: 24px;
+      font-size: 2rem;
+      cursor: pointer;
+      color: #ff8099;
+      transition: transform 0.2s;
+    }
+    .lb-close:hover { transform: scale(1.2) rotate(90deg); }
+
+    /* nav */
+    .nav-bar {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 20px;
+    }
+    .nav-bar a {
+      display: inline-block;
+      color: #cc8899;
+      text-decoration: none;
+      margin: 0 16px;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      transition: color 0.3s;
+    }
+    .nav-bar a:hover { color: #ff8099; }
+  </style>
+</head>
+<body>
+
+<div class="bg-circles">
+  <div class="bg-circle" style="width:500px;height:500px;background:#ff4d6d;top:-100px;left:-100px;"></div>
+  <div class="bg-circle" style="width:400px;height:400px;background:#c0007a;bottom:-50px;right:-80px;"></div>
+</div>
+
+<div class="nav-bar">
+  <a href="index.html">🏠 Home</a>
+  <a href="secret.html">💌 Secret Letter</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+</div>
+
+<header>
+  <h1>📸 Our Memories</h1>
+  <p>Every photo is a moment I never want to forget 💕</p>
+</header>
+
+<div class="upload-zone">
+  <div class="drop-area" id="dropArea" onclick="document.getElementById('fileInput').click()">
+    <div class="drop-icon">🖼️</div>
+    <div class="drop-label">Drop your photos here</div>
+    <div class="drop-sub">or click to choose • JPG, PNG, WEBP • Max 5MB</div>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" multiple/>
+  <div style="text-align:center">
+    <button class="upload-btn" id="uploadBtn" onclick="uploadFiles()">Upload Photos 💖</button>
+  </div>
+  <div class="upload-progress" id="uploadProgress"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="upload-msg" id="uploadMsg"></div>
+</div>
+
+<div class="gallery-section">
+  <div class="gallery-title">💝 Our Beautiful Moments</div>
+  <div class="photo-grid" id="photoGrid">
+    <div class="empty-gallery" id="emptyMsg">
+      <div class="empty-icon">🌸</div>
+      <p>No memories yet…<br>Upload your first photo together! 📸</p>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lb-close">✕</span>
+  <img id="lbImg" src="" alt="Memory"/>
+</div>
+
+<script>
+  const dropArea = document.getElementById('dropArea');
+  const fileInput = document.getElementById('fileInput');
+  const uploadBtn = document.getElementById('uploadBtn');
+  const uploadMsg = document.getElementById('uploadMsg');
+  const progressBar = document.getElementById('progressBar');
+  const uploadProgress = document.getElementById('uploadProgress');
+  const photoGrid = document.getElementById('photoGrid');
+  const emptyMsg = document.getElementById('emptyMsg');
+
+  let selectedFiles = [];
+
+  // Drag & drop
+  dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('dragover'); });
+  dropArea.addEventListener('dragleave', () => dropArea.classList.remove('dragover'));
+  dropArea.addEventListener('drop', e => {
+    e.preventDefault();
+    dropArea.classList.remove('dragover');
+    handleFiles(Array.from(e.dataTransfer.files));
+  });
+
+  fileInput.addEventListener('change', () => handleFiles(Array.from(fileInput.files)));
+
+  function handleFiles(files) {
+    const imgs = files.filter(f => f.type.startsWith('image/'));
+    if (!imgs.length) { uploadMsg.textContent = 'Please select image files only!'; return; }
+    selectedFiles = imgs;
+    uploadMsg.textContent = `${imgs.length} photo(s) selected ✨`;
+    uploadBtn.classList.add('visible');
+  }
+
+  async function uploadFiles() {
+    if (!selectedFiles.length) return;
+    uploadBtn.disabled = true;
+    uploadProgress.classList.add('active');
+    progressBar.style.width = '10%';
+
+    let uploaded = 0;
+    for (const file of selectedFiles) {
+      const formData = new FormData();
+      formData.append('photo', file);
+      try {
+        const res = await fetch('/upload-photo', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+          addPhotoCard(data.file);
+          uploaded++;
+        }
+      } catch {
+        // fallback preview
+        const url = URL.createObjectURL(file);
+        addPhotoCard(url);
+        uploaded++;
+      }
+      progressBar.style.width = ((uploaded / selectedFiles.length) * 100) + '%';
+    }
+
+    uploadMsg.textContent = `${uploaded} photo(s) uploaded! 💖`;
+    uploadBtn.disabled = false;
+    uploadBtn.classList.remove('visible');
+    selectedFiles = [];
+    setTimeout(() => {
+      uploadProgress.classList.remove('active');
+      progressBar.style.width = '0%';
+    }, 1000);
+  }
+
+  function addPhotoCard(src) {
+    if (emptyMsg) emptyMsg.style.display = 'none';
+    const card = document.createElement('div');
+    card.className = 'photo-card';
+    card.style.animationDelay = (Math.random() * 0.3) + 's';
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = 'Our memory';
+    img.onclick = () => openLightbox(src);
+    card.appendChild(img);
+    photoGrid.appendChild(card);
+  }
+
+  function openLightbox(src) {
+    document.getElementById('lbImg').src = src;
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>

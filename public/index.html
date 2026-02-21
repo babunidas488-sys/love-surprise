@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>For My Puja ❤️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<audio autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3?filename=romantic-love-11756.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+  <div class="card">
+    <h1 id="typing"></h1>
+    <p>Only for my love — Puja 💖</p>
+  </div>
+
+  <div class="card">
+    <h2>I'm Really Sorry 😔</h2>
+    <p>
+      Puja, my love, my wifey, my golgappe, my janu…<br>
+      I know I hurt you and I'm truly sorry.<br>
+      You are my sweetheart, my jaaneman, my kaju katli,<br>
+      my shona babu, my bubu — my everything. 🫂😘
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Why I Love You 💕</h2>
+    <p>✨ Your smile is my daily happiness</p>
+    <p>✨ You are my peace in every chaos</p>
+    <p>✨ Life without you feels incomplete</p>
+  </div>
+
+  <div class="card">
+    <h2>Will You Forgive Me? 🥺</h2>
+    <button onclick="forgive()">Yes, I forgive you ❤️</button>
+    <p id="result"></p>
+  </div>
+
+  <div class="card">
+    <h2>Explore Our World 💖</h2>
+    <p style="margin-bottom:20px;color:#555;">Click below to see everything I made for you!</p>
+    <button onclick="window.location.href='secret.html'">💌 Secret Love Letter</button>
+    <br><br>
+    <button onclick="window.location.href='memories.html'">📸 Our Memories</button>
+  </div>
+
+</div>
+
+<script>
+const text = "Hey Puja, My Love ❤️";
+let i = 0;
+function typeEffect() {
+  if (i < text.length) {
+    document.getElementById("typing").innerHTML += text.charAt(i);
+    i++;
+    setTimeout(typeEffect, 70);
+  }
+}
+typeEffect();
+
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = "❤";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+  heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 7000);
+}
+setInterval(createHeart, 300);
+
+async function forgive() {
+  try { await fetch("/forgive", { method: "POST" }); } catch(e) {}
+  document.getElementById("result").innerHTML =
+    "Yayyyy! 🥺❤️ I promise to keep my Puja happy always!";
+}
+</script>
+</body>
+</html>

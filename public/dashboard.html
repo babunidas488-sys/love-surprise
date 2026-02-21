@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Love Dashboard 💘</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0a0015, #1e0030, #0a0015);
+      font-family: 'Nunito', sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .particle { position: fixed; pointer-events: none; border-radius: 50%; animation: drift linear infinite; z-index: 0; }
+    @keyframes drift {
+      from { transform: translateY(100vh) rotate(0deg); opacity: 0.6; }
+      to   { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    header {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 60px 20px 20px;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      color: #ffb3c6;
+    }
+    header p { color: #cc8899; margin-top: 8px; font-weight: 300; }
+
+    .dashboard {
+      position: relative; z-index: 10;
+      max-width: 700px;
+      margin: 30px auto 80px;
+      padding: 0 20px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,180,200,0.18);
+      border-radius: 24px;
+      padding: 30px 28px;
+      backdrop-filter: blur(12px);
+      animation: slideIn 0.6s ease both;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .stat-icon { font-size: 3rem; flex-shrink: 0; }
+    .stat-info { flex: 1; }
+    .stat-label { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: #cc8899; margin-bottom: 6px; }
+    .stat-value { font-size: 1.6rem; font-weight: 700; color: #fff; }
+    .stat-sub { font-size: 0.85rem; color: #cc8899; margin-top: 4px; font-weight: 300; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .badge-yes { background: rgba(76,217,100,0.2); color: #4cd964; border: 1px solid rgba(76,217,100,0.3); }
+    .badge-no  { background: rgba(255,77,109,0.2); color: #ff4d6d; border: 1px solid rgba(255,77,109,0.3); }
+    .badge-loading { background: rgba(255,200,0,0.15); color: #ffd700; border: 1px solid rgba(255,200,0,0.3); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 500px) { .two-col { grid-template-columns: 1fr; } }
+
+    .refresh-btn {
+      display: block;
+      margin: 10px auto 0;
+      padding: 14px 36px;
+      background: linear-gradient(45deg, #ff4d6d, #ff758c);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .refresh-btn:hover { transform: scale(1.05); box-shadow: 0 8px 24px rgba(255,77,109,0.4); }
+
+    .big-message {
+      text-align: center;
+      padding: 36px 28px;
+    }
+    .big-emoji { font-size: 5rem; display: block; margin-bottom: 16px; animation: bounce 1s infinite alternate; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+    .big-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: #ffb3c6;
+      line-height: 1.5;
+    }
+
+    .last-updated { text-align: center; color: #66445566; font-size: 0.8rem; margin-top: -10px; }
+
+    nav { position: relative; z-index: 10; text-align: center; padding: 20px; }
+    nav a { color: #cc8899; text-decoration: none; margin: 0 14px; font-size: 0.9rem; transition: color 0.3s; }
+    nav a:hover { color: #ff8099; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html">🏠 Home</a>
+  <a href="secret.html">💌 Secret</a>
+  <a href="memories.html">📸 Memories</a>
+</nav>
+
+<header>
+  <h1>💘 Love Dashboard</h1>
+  <p>Your private tracker — only you can see this 🔒</p>
+</header>
+
+<div class="dashboard">
+  <!-- Big status -->
+  <div class="stat-card" style="animation-delay:0.1s">
+    <div class="big-message" id="bigMessage">
+      <span class="big-emoji" id="bigEmoji">⏳</span>
+      <div class="big-text" id="bigText">Loading Puja's status…</div>
+    </div>
+  </div>
+
+  <!-- Two col stats -->
+  <div class="two-col">
+    <div class="stat-card" style="animation-delay:0.2s">
+      <div class="stat-row">
+        <div class="stat-icon">👀</div>
+        <div class="stat-info">
+          <div class="stat-label">Page Visits</div>
+          <div class="stat-value" id="visitCount">—</div>
+          <div class="stat-sub">times she opened it</div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-card" style="animation-delay:0.3s">
+      <div class="stat-row">
+        <div class="stat-icon">💌</div>
+        <div class="stat-info">
+          <div class="stat-label">Secret Page</div>
+          <div class="stat-value" id="secretVisit">—</div>
+          <div class="stat-sub" id="secretVisitSub">not yet visited</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgiven status detail -->
+  <div class="stat-card" style="animation-delay:0.4s">
+    <div class="stat-row">
+      <div class="stat-icon">🥺</div>
+      <div class="stat-info">
+        <div class="stat-label">Forgiveness Status</div>
+        <div class="stat-value" style="margin-bottom:8px">
+          <span class="status-badge badge-loading" id="forgiveBadge">Checking…</span>
+        </div>
+        <div class="stat-sub" id="forgiveTime">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Last seen -->
+  <div class="stat-card" style="animation-delay:0.5s">
+    <div class="stat-row">
+      <div class="stat-icon">🕐</div>
+      <div class="stat-info">
+        <div class="stat-label">Last Visited</div>
+        <div class="stat-value" id="lastVisited">—</div>
+        <div class="stat-sub" id="lastVisitedSub">—</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="refresh-btn" onclick="loadStatus()">🔄 Refresh Status</button>
+  <div class="last-updated" id="lastUpdated"></div>
+</div>
+
+<script>
+  // Particles
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 6 + 3;
+    p.style.cssText = `width:${size}px;height:${size}px;background:rgba(255,77,109,${Math.random()*0.4+0.1});left:${Math.random()*100}vw;animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*5}s`;
+    document.body.appendChild(p);
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+
+  function timeAgo(iso) {
+    if (!iso) return '';
+    const diff = Date.now() - new Date(iso).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins} minute${mins>1?'s':''} ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs} hour${hrs>1?'s':''} ago`;
+    const days = Math.floor(hrs / 24);
+    return `${days} day${days>1?'s':''} ago`;
+  }
+
+  async function loadStatus() {
+    try {
+      const res = await fetch('/status');
+      const d = await res.json();
+
+      // Big message
+      const bigEmoji = document.getElementById('bigEmoji');
+      const bigText = document.getElementById('bigText');
+      if (d.forgiven) {
+        bigEmoji.textContent = '💖';
+        bigText.textContent = 'Puja forgave you! She loves you! 🥳';
+      } else {
+        bigEmoji.textContent = '🥺';
+        bigText.textContent = 'Still waiting for forgiveness… Keep being sweet!';
+      }
+
+      // Visit count
+      document.getElementById('visitCount').textContent = d.visit_count || '0';
+
+      // Secret page
+      if (d.secret_page_visited) {
+        document.getElementById('secretVisit').textContent = '✅ Yes!';
+        document.getElementById('secretVisitSub').textContent = 'She read your letter ' + timeAgo(d.secret_page_visited_at);
+      } else {
+        document.getElementById('secretVisit').textContent = '❌ Not yet';
+        document.getElementById('secretVisitSub').textContent = 'waiting for her to open it…';
+      }
+
+      // Forgive badge
+      const badge = document.getElementById('forgiveBadge');
+      if (d.forgiven) {
+        badge.textContent = '💚 Forgiven!';
+        badge.className = 'status-badge badge-yes';
+        document.getElementById('forgiveTime').textContent =
+          d.forgiven_at ? 'She forgave you ' + timeAgo(d.forgiven_at) : 'She pressed the button! 🎉';
+      } else {
+        badge.textContent = '❤️ Pending…';
+        badge.className = 'status-badge badge-no';
+        document.getElementById('forgiveTime').textContent = 'She hasn\'t pressed forgive yet — don\'t give up!';
+      }
+
+      // Last visited
+      if (d.last_visited) {
+        document.getElementById('lastVisited').textContent = formatDate(d.last_visited);
+        document.getElementById('lastVisitedSub').textContent = timeAgo(d.last_visited);
+      }
+
+      document.getElementById('lastUpdated').textContent = 'Last refreshed: ' + new Date().toLocaleTimeString();
+
+    } catch {
+      document.getElementById('bigText').textContent = 'Could not load status — is the server running?';
+    }
+  }
+
+  loadStatus();
+  // Auto-refresh every 30 seconds
+  setInterval(loadStatus, 30000);
+</script>
+</body>
+</html>
